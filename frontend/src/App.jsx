@@ -2,6 +2,7 @@ import { useState } from "react";
 import Sidebar from "./components/Sidebar.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import PlaceholderPage from "./pages/PlaceholderPage.jsx";
+import ProductsPage from "./pages/ProductsPage.jsx";
 
 const VIEWS = {
   dashboard: {
@@ -10,7 +11,7 @@ const VIEWS = {
   },
   products: {
     title: "Products",
-    description: "The product list with search and filters is the next screen on the roadmap.",
+    description: "Search the catalogue by name or SKU, then narrow it by category or stock level.",
   },
   movements: {
     title: "Stock movements",
@@ -57,6 +58,8 @@ export default function App() {
         <main className="flex-1">
           {activeView === "dashboard" ? (
             <DashboardPage />
+          ) : activeView === "products" ? (
+            <ProductsPage />
           ) : (
             <PlaceholderPage title={view.title} description={view.description} />
           )}

@@ -25,4 +25,6 @@ An inventory management system built in daily entries, morning and evening. Each
 
 - **2027-01-01 (Day 2, Morning)** · Built the dashboard screen with summary cards for products, units in stock, low stock, and stock value, plus reordering and recent movement panels. Totals are computed by tested summary functions from the product list, which is still empty, so the dashboard shows honest zeros. The Day 1 frontend scaffold ships in this same commit.
 
+- **2027-01-01 (Day 2, Midday)** · Built the product list screen with search by name or SKU plus category and stock level filters, a live match count, and separate empty states for no products and no matches. The search and filter logic is covered by tests, and the catalogue stays empty until products are added.
+
 See [PLAN.md](PLAN.md) for the full daily entry roadmap.

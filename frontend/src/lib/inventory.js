@@ -1,5 +1,6 @@
-// Pure summary maths for the dashboard. The same shapes will come from the
-// API later: a product has sku, name, quantity, price, and reorderLevel.
+// Pure inventory maths for the dashboard and product list. The same shapes
+// will come from the API later: a product has sku, name, category, quantity,
+// price, and reorderLevel.
 
 export function isLowStock(product) {
   return product.quantity <= product.reorderLevel;
@@ -26,6 +27,36 @@ export function summarizeInventory(products, movements) {
     lowStock,
     recentMovements,
   };
+}
+
+export function stockStatus(product) {
+  if (product.quantity <= 0) return "out-of-stock";
+  if (isLowStock(product)) return "low-stock";
+  return "in-stock";
+}
+
+export function productCategories(products) {
+  return [...new Set(products.map((product) => product.category).filter(Boolean))].sort(
+    (a, b) => a.localeCompare(b),
+  );
+}
+
+// Search matches name or SKU, ignoring case and surrounding spaces. Category
+// and status use "all" to mean no filter. Results sort by name so the list
+// order stays steady while typing.
+export function filterProducts(products, { query = "", category = "all", status = "all" } = {}) {
+  const needle = query.trim().toLowerCase();
+  return products
+    .filter((product) => {
+      const matchesQuery =
+        needle === "" ||
+        product.name.toLowerCase().includes(needle) ||
+        product.sku.toLowerCase().includes(needle);
+      const matchesCategory = category === "all" || product.category === category;
+      const matchesStatus = status === "all" || stockStatus(product) === status;
+      return matchesQuery && matchesCategory && matchesStatus;
+    })
+    .sort((a, b) => a.name.localeCompare(b.name) || a.sku.localeCompare(b.sku));
 }
 
 export function formatMoney(value) {
