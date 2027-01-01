@@ -29,4 +29,16 @@ An inventory management system built in daily entries, morning and evening. Each
 
 - **2027-01-01 (Day 2, Night)** · Built the add and edit product form with tested validation for name, SKU, category, price, quantity, and reorder level, including duplicate SKU checks. The catalogue now lives in shared app state, so saved products appear in the list and move the dashboard totals for the browser session until the backend is connected.
 
+- **2027-01-01 (Day 2, Evening)** · Scaffolded the backend with Node.js and Express: an app factory with JSON body parsing, a `GET /api/health` route, JSON 404 and error handling, and a server entry point on port 4000. Covered by tests for the health route, unknown routes, and malformed JSON.
+
 See [PLAN.md](PLAN.md) for the full daily entry roadmap.
+
+## Running the backend
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+Then open `http://localhost:4000/api/health`. Set `PORT` in the environment to use a different port.
