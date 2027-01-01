@@ -21,5 +21,8 @@ An inventory management system built in daily entries, morning and evening. Each
 ## Daily entries
 
 - **2026-12-31 (Day 1, Evening)** · Created the repository, project plan, roadmap, and repository structure.
+- **2026-12-31 (Day 1, Evening, second entry)** · Built the frontend scaffold with React, Vite, and Tailwind CSS: a layout shell with sidebar navigation, a mobile menu, and honest empty states for each planned screen. Verified with a production build.
+
+- **2027-01-01 (Day 2, Morning)** · Built the dashboard screen with summary cards for products, units in stock, low stock, and stock value, plus reordering and recent movement panels. Totals are computed by tested summary functions from the product list, which is still empty, so the dashboard shows honest zeros. The Day 1 frontend scaffold ships in this same commit.
 
 See [PLAN.md](PLAN.md) for the full daily entry roadmap.
