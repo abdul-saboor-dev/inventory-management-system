@@ -66,3 +66,65 @@ export function formatMoney(value) {
     maximumFractionDigits: 0,
   }).format(value);
 }
+
+// Product form validation. Values arrive as strings from the form, so this
+// trims text, converts numbers, and reports one clear error per field.
+// A SKU must be unique across the catalogue, ignoring case. When editing,
+// the product being edited does not clash with itself.
+export function validateProduct(values, products, editingSku = null) {
+  const errors = {};
+  const name = String(values.name ?? "").trim();
+  const sku = String(values.sku ?? "").trim().toUpperCase();
+  const category = String(values.category ?? "").trim();
+  const price = Number(values.price);
+  const quantity = Number(values.quantity);
+  const reorderLevel = Number(values.reorderLevel);
+
+  if (name === "") errors.name = "Give the product a name.";
+  if (sku === "") {
+    errors.sku = "Give the product a SKU.";
+  } else if (!/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(sku)) {
+    errors.sku = "Use letters, numbers, and hyphens only, like KB-01.";
+  } else if (
+    products.some(
+      (product) =>
+        product.sku.toUpperCase() === sku &&
+        product.sku.toUpperCase() !== String(editingSku ?? "").toUpperCase(),
+    )
+  ) {
+    errors.sku = "Another product already uses this SKU.";
+  }
+  if (category === "") errors.category = "Give the product a category.";
+  if (String(values.price ?? "").trim() === "" || !Number.isFinite(price) || price < 0) {
+    errors.price = "Enter a price of 0 or more.";
+  }
+  if (
+    String(values.quantity ?? "").trim() === "" ||
+    !Number.isInteger(quantity) ||
+    quantity < 0
+  ) {
+    errors.quantity = "Enter a whole number of 0 or more.";
+  }
+  if (
+    String(values.reorderLevel ?? "").trim() === "" ||
+    !Number.isInteger(reorderLevel) ||
+    reorderLevel < 0
+  ) {
+    errors.reorderLevel = "Enter a whole number of 0 or more.";
+  }
+
+  if (Object.keys(errors).length > 0) return { errors, product: null };
+  return {
+    errors,
+    product: { sku, name, category, quantity, price, reorderLevel },
+  };
+}
+
+// Adds a new product, or replaces the one being edited in place so the
+// catalogue order does not jump around after an edit.
+export function upsertProduct(products, product, editingSku = null) {
+  if (editingSku === null) return [...products, product];
+  return products.map((existing) =>
+    existing.sku === editingSku ? product : existing,
+  );
+}

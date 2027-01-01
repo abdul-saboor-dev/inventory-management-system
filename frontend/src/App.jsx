@@ -3,6 +3,7 @@ import Sidebar from "./components/Sidebar.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import PlaceholderPage from "./pages/PlaceholderPage.jsx";
 import ProductsPage from "./pages/ProductsPage.jsx";
+import { upsertProduct } from "./lib/inventory.js";
 
 const VIEWS = {
   dashboard: {
@@ -30,6 +31,14 @@ const VIEWS = {
 export default function App() {
   const [activeView, setActiveView] = useState("dashboard");
   const [navOpen, setNavOpen] = useState(false);
+  // The catalogue lives here so the dashboard totals and the product list
+  // read the same products. It starts empty and lasts for this browser
+  // session until the API replaces it in a later entry.
+  const [products, setProducts] = useState([]);
+
+  function saveProduct(product, editingSku) {
+    setProducts((current) => upsertProduct(current, product, editingSku));
+  }
   const view = VIEWS[activeView];
 
   return (
@@ -57,9 +66,9 @@ export default function App() {
         </header>
         <main className="flex-1">
           {activeView === "dashboard" ? (
-            <DashboardPage />
+            <DashboardPage products={products} />
           ) : activeView === "products" ? (
-            <ProductsPage />
+            <ProductsPage products={products} onSaveProduct={saveProduct} />
           ) : (
             <PlaceholderPage title={view.title} description={view.description} />
           )}

@@ -1,8 +1,8 @@
 import { formatMoney, summarizeInventory } from "../lib/inventory.js";
 
-// No products exist yet, so the dashboard reads empty collections and every
-// number on screen is computed from them. The API replaces these later.
-const PRODUCTS = [];
+// Movements stay empty until stock in and stock out are built. Products
+// come from the shared catalogue in App, so totals move as products are
+// added or edited.
 const MOVEMENTS = [];
 
 function SummaryCard({ label, value, note, accent }) {
@@ -19,8 +19,8 @@ function SummaryCard({ label, value, note, accent }) {
   );
 }
 
-export default function DashboardPage() {
-  const summary = summarizeInventory(PRODUCTS, MOVEMENTS);
+export default function DashboardPage({ products = [] }) {
+  const summary = summarizeInventory(products, MOVEMENTS);
 
   return (
     <section aria-labelledby="page-title" className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
@@ -29,7 +29,7 @@ export default function DashboardPage() {
       </h1>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-[#4c5a53]">
         A first look at the stockroom. Totals below are worked out from the
-        product list, which is empty until products are added.
+        product list{products.length === 0 ? ", which is empty until products are added" : ""}.
       </p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
