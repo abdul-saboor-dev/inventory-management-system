@@ -1,6 +1,8 @@
 import express from "express";
 
-export function createApp() {
+import { createProductsRouter } from "./routes/products.js";
+
+export function createApp({ productModel } = {}) {
   const app = express();
 
   app.disable("x-powered-by");
@@ -13,6 +15,8 @@ export function createApp() {
       timestamp: new Date().toISOString(),
     });
   });
+
+  app.use("/api/products", createProductsRouter({ productModel }));
 
   app.use((req, res) => {
     res.status(404).json({ error: "Route not found" });
