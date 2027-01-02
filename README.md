@@ -33,6 +33,7 @@ An inventory management system built in daily entries, morning and evening. Each
 - **2027-01-02 (Day 3, Morning)** · Added the product model and validation on the backend: a Mongoose schema with a unique uppercase SKU, category index, and timestamps, Zod schemas for full and partial product input that trim text and report one error per field, and a MongoDB connection helper that reads `MONGODB_URI` from the environment. Covered by tests that run without a database connection.
 - **2027-01-02 (Day 3, Midday)** · Added the product CRUD API: list with search and category filter, read, create, partial update, and delete under `/api/products`, with field errors for invalid input and a conflict response for a duplicate SKU. Covered by HTTP tests against an in-memory model stand-in, so they run without a database.
 - **2027-01-02 (Day 3, Night)** · Connected the frontend to the product API: the catalogue loads from `GET /api/products` on start, adding and editing save through the API, and the list has loading, error, and retry states when the backend is unreachable. Vite proxies `/api` to the backend in development, and the API client is covered by tests with a fake fetch.
+- **2027-01-02 (Day 3, Evening)** · Added stock in and stock out movements on the backend: each movement records the product, type, quantity, an optional note, and the balance afterwards, and the product count moves in the same atomic update so stock out can never take more than is on hand. Movements list newest first with product and type filters, covered by HTTP tests against in-memory model stand-ins.
 
 See [PLAN.md](PLAN.md) for the full daily entry roadmap.
 
@@ -54,4 +55,4 @@ npm run dev
 
 Vite proxies `/api` to the backend on port 4000. To use a deployed API instead, set `VITE_API_BASE_URL` (see `frontend/.env.example`).
 
-Product endpoints: `GET /api/products` (optional `q` and `category` query parameters), `GET /api/products/:id`, `POST /api/products`, `PATCH /api/products/:id`, and `DELETE /api/products/:id`.
+Product endpoints: `GET /api/products` (optional `q` and `category` query parameters), `GET /api/products/:id`, `POST /api/products`, `PATCH /api/products/:id`, and `DELETE /api/products/:id`. Stock movement endpoints: `GET /api/stock-movements` (optional `productId` and `type` query parameters) and `POST /api/stock-movements` with `productId`, `type` (`in` or `out`), `quantity`, and an optional `note`.

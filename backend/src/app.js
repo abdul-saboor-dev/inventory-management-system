@@ -1,8 +1,9 @@
 import express from "express";
 
 import { createProductsRouter } from "./routes/products.js";
+import { createStockMovementsRouter } from "./routes/stockMovements.js";
 
-export function createApp({ productModel } = {}) {
+export function createApp({ productModel, stockMovementModel } = {}) {
   const app = express();
 
   app.disable("x-powered-by");
@@ -17,6 +18,10 @@ export function createApp({ productModel } = {}) {
   });
 
   app.use("/api/products", createProductsRouter({ productModel }));
+  app.use(
+    "/api/stock-movements",
+    createStockMovementsRouter({ productModel, stockMovementModel }),
+  );
 
   app.use((req, res) => {
     res.status(404).json({ error: "Route not found" });
