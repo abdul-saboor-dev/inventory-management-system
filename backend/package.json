@@ -1,6 +1,8 @@
 {
   "dependencies": {
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "mongoose": "^9.14.2",
+    "zod": "^4.6.7"
   },
   "name": "inventory-backend",
   "private": true,

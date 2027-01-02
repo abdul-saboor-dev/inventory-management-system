@@ -30,6 +30,7 @@ An inventory management system built in daily entries, morning and evening. Each
 - **2027-01-01 (Day 2, Night)** · Built the add and edit product form with tested validation for name, SKU, category, price, quantity, and reorder level, including duplicate SKU checks. The catalogue now lives in shared app state, so saved products appear in the list and move the dashboard totals for the browser session until the backend is connected.
 
 - **2027-01-01 (Day 2, Evening)** · Scaffolded the backend with Node.js and Express: an app factory with JSON body parsing, a `GET /api/health` route, JSON 404 and error handling, and a server entry point on port 4000. Covered by tests for the health route, unknown routes, and malformed JSON.
+- **2027-01-02 (Day 3, Morning)** · Added the product model and validation on the backend: a Mongoose schema with a unique uppercase SKU, category index, and timestamps, Zod schemas for full and partial product input that trim text and report one error per field, and a MongoDB connection helper that reads `MONGODB_URI` from the environment. Covered by tests that run without a database connection.
 
 See [PLAN.md](PLAN.md) for the full daily entry roadmap.
 
