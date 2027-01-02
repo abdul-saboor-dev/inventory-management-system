@@ -32,10 +32,11 @@ An inventory management system built in daily entries, morning and evening. Each
 - **2027-01-01 (Day 2, Evening)** · Scaffolded the backend with Node.js and Express: an app factory with JSON body parsing, a `GET /api/health` route, JSON 404 and error handling, and a server entry point on port 4000. Covered by tests for the health route, unknown routes, and malformed JSON.
 - **2027-01-02 (Day 3, Morning)** · Added the product model and validation on the backend: a Mongoose schema with a unique uppercase SKU, category index, and timestamps, Zod schemas for full and partial product input that trim text and report one error per field, and a MongoDB connection helper that reads `MONGODB_URI` from the environment. Covered by tests that run without a database connection.
 - **2027-01-02 (Day 3, Midday)** · Added the product CRUD API: list with search and category filter, read, create, partial update, and delete under `/api/products`, with field errors for invalid input and a conflict response for a duplicate SKU. Covered by HTTP tests against an in-memory model stand-in, so they run without a database.
+- **2027-01-02 (Day 3, Night)** · Connected the frontend to the product API: the catalogue loads from `GET /api/products` on start, adding and editing save through the API, and the list has loading, error, and retry states when the backend is unreachable. Vite proxies `/api` to the backend in development, and the API client is covered by tests with a fake fetch.
 
 See [PLAN.md](PLAN.md) for the full daily entry roadmap.
 
-## Running the backend
+## Running it locally
 
 ```bash
 cd backend
@@ -43,6 +44,14 @@ npm install
 npm run dev
 ```
 
-Then open `http://localhost:4000/api/health`. Set `PORT` in the environment to use a different port.
+Then open `http://localhost:4000/api/health`. Set `PORT` in the environment to use a different port. Set `MONGODB_URI` so product endpoints can reach MongoDB.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Vite proxies `/api` to the backend on port 4000. To use a deployed API instead, set `VITE_API_BASE_URL` (see `frontend/.env.example`).
 
 Product endpoints: `GET /api/products` (optional `q` and `category` query parameters), `GET /api/products/:id`, `POST /api/products`, `PATCH /api/products/:id`, and `DELETE /api/products/:id`.

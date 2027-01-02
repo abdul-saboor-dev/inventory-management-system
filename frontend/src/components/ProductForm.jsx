@@ -29,18 +29,25 @@ function initialValues(product) {
 
 // Add and edit share one form. Validation lives in lib/inventory.js so the
 // rules are tested without rendering anything. Saving hands the clean
-// product back to the page, which owns the catalogue.
+// product back to the page, which sends it to the API. If the server
+// rejects it, the page returns false and the form stays open.
 export default function ProductForm({ product = null, products, onSave, onCancel }) {
   const [values, setValues] = useState(() => initialValues(product));
   const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
   const editing = product !== null;
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const result = validateProduct(values, products, editing ? product.sku : null);
     setErrors(result.errors);
     if (result.product) {
-      onSave(result.product, editing ? product.sku : null);
+      setSaving(true);
+      try {
+        await onSave(result.product, editing ? product.sku : null);
+      } finally {
+        setSaving(false);
+      }
       return;
     }
     const firstErrorField = FIELDS.find((field) => result.errors[field.key]);
@@ -60,8 +67,8 @@ export default function ProductForm({ product = null, products, onSave, onCancel
         {editing ? `Edit ${product.name}` : "Add a product"}
       </h2>
       <p className="mt-1 text-sm leading-6 text-[#4c5a53]">
-        Products saved here stay in this browser session until the backend is
-        connected in a later entry.
+        Products are saved on the server, so they are still here when you
+        come back.
       </p>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -111,12 +118,14 @@ export default function ProductForm({ product = null, products, onSave, onCancel
       <div className="mt-6 flex flex-wrap gap-3">
         <button
           type="submit"
-          className="min-h-11 rounded-md bg-[#17352b] px-4 text-sm font-medium text-white hover:bg-[#1f4638] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17352b]"
+          disabled={saving}
+          className="min-h-11 rounded-md bg-[#17352b] px-4 text-sm font-medium text-white hover:bg-[#1f4638] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17352b] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {editing ? "Save changes" : "Add product"}
+          {saving ? "Saving..." : editing ? "Save changes" : "Add product"}
         </button>
         <button
           type="button"
+          disabled={saving}
           onClick={onCancel}
           className="min-h-11 rounded-md border border-[#c9d2cb] bg-white px-4 text-sm font-medium hover:bg-[#eef1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17352b]"
         >

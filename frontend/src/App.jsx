@@ -1,14 +1,14 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Sidebar from "./components/Sidebar.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import PlaceholderPage from "./pages/PlaceholderPage.jsx";
 import ProductsPage from "./pages/ProductsPage.jsx";
-import { upsertProduct } from "./lib/inventory.js";
+import { productsApi } from "./lib/api.js";
 
 const VIEWS = {
   dashboard: {
     title: "Dashboard",
-    description: "Stock totals, low stock warnings, and recent movement will live here once products exist.",
+    description: "Stock totals and low stock warnings from the product catalogue.",
   },
   products: {
     title: "Products",
@@ -32,12 +32,45 @@ export default function App() {
   const [activeView, setActiveView] = useState("dashboard");
   const [navOpen, setNavOpen] = useState(false);
   // The catalogue lives here so the dashboard totals and the product list
-  // read the same products. It starts empty and lasts for this browser
-  // session until the API replaces it in a later entry.
+  // read the same products. It loads from the API on start, and saves go
+  // back through the API so the server stays the source of truth.
   const [products, setProducts] = useState([]);
+  const [loadState, setLoadState] = useState("loading");
+  const [loadError, setLoadError] = useState("");
 
-  function saveProduct(product, editingSku) {
-    setProducts((current) => upsertProduct(current, product, editingSku));
+  const loadProducts = useCallback(async () => {
+    setLoadState("loading");
+    setLoadError("");
+    try {
+      setProducts(await productsApi.listProducts());
+      setLoadState("ready");
+    } catch (err) {
+      setLoadState("error");
+      setLoadError(err.message);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadProducts();
+  }, [loadProducts]);
+
+  async function saveProduct(product, editingSku) {
+    const existing = editingSku
+      ? products.find((item) => item.sku === editingSku)
+      : null;
+    const saved = existing?.id
+      ? await productsApi.updateProduct(existing.id, product)
+      : await productsApi.createProduct(product);
+    setProducts((current) => {
+      const index = current.findIndex(
+        (item) => item.id === saved.id || item.sku === editingSku,
+      );
+      if (index === -1) return [...current, saved];
+      return current.map((item, i) => (i === index ? saved : item));
+    });
+    setLoadState("ready");
+    setLoadError("");
+    return saved;
   }
   const view = VIEWS[activeView];
 
@@ -68,7 +101,13 @@ export default function App() {
           {activeView === "dashboard" ? (
             <DashboardPage products={products} />
           ) : activeView === "products" ? (
-            <ProductsPage products={products} onSaveProduct={saveProduct} />
+            <ProductsPage
+              products={products}
+              onSaveProduct={saveProduct}
+              loadState={loadState}
+              loadError={loadError}
+              onRetry={loadProducts}
+            />
           ) : (
             <PlaceholderPage title={view.title} description={view.description} />
           )}

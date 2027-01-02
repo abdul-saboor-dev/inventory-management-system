@@ -7,9 +7,8 @@ import {
 } from "../lib/inventory.js";
 import ProductForm from "../components/ProductForm.jsx";
 
-// The catalogue is owned by App and passed in, so additions and edits here
-// also move the dashboard totals. It starts empty, and the API replaces it
-// in a later entry.
+// The catalogue is owned by App and passed in, loaded from the API, so
+// additions and edits here also move the dashboard totals.
 
 const STATUS_OPTIONS = [
   { value: "all", label: "All stock levels" },
@@ -27,13 +26,14 @@ const STATUS_LABELS = {
 const inputClassName =
   "min-h-11 w-full rounded-md border border-[#c9d2cb] bg-white px-3 text-sm text-[#1c2420] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17352b]";
 
-export default function ProductsPage({ products = [], onSaveProduct }) {
+export default function ProductsPage({ products = [], onSaveProduct, loadState = "ready", loadError = "", onRetry }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [status, setStatus] = useState("all");
   // null, { type: "add" }, or { type: "edit", sku }
   const [formState, setFormState] = useState(null);
   const [savedMessage, setSavedMessage] = useState("");
+  const [saveError, setSaveError] = useState("");
 
   const categories = useMemo(() => productCategories(products), [products]);
   const results = useMemo(
@@ -47,12 +47,21 @@ export default function ProductsPage({ products = [], onSaveProduct }) {
       ? products.find((product) => product.sku === formState.sku) ?? null
       : null;
 
-  function handleSave(product, editingSku) {
-    onSaveProduct(product, editingSku);
+  async function handleSave(product, editingSku) {
+    setSaveError("");
+    try {
+      await onSaveProduct(product, editingSku);
+    } catch (err) {
+      // Keep the form open with the typed values intact, and say what the
+      // server objected to, for example a duplicate SKU.
+      setSaveError(err.message);
+      return false;
+    }
     setFormState(null);
     setSavedMessage(
       editingSku ? `Saved changes to ${product.name}.` : `Added ${product.name} to the catalogue.`,
     );
+    return true;
   }
 
   function clearFilters() {
@@ -73,13 +82,14 @@ export default function ProductsPage({ products = [], onSaveProduct }) {
         <p className="max-w-2xl text-sm leading-6 text-[#4c5a53]">
           Search the catalogue by name or SKU, then narrow it by category or
           stock level.
-          {products.length === 0 ? " The list is empty until products are added." : ""}
+          {loadState === "ready" && products.length === 0 ? " The list is empty until products are added." : ""}
         </p>
         {formState === null && (
           <button
             type="button"
             onClick={() => {
               setSavedMessage("");
+              setSaveError("");
               setFormState({ type: "add" });
             }}
             className="min-h-11 shrink-0 rounded-md bg-[#17352b] px-4 text-sm font-medium text-white hover:bg-[#1f4638] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17352b]"
@@ -92,6 +102,30 @@ export default function ProductsPage({ products = [], onSaveProduct }) {
       {savedMessage && (
         <p aria-live="polite" className="mt-4 text-sm font-medium text-[#17352b]">
           {savedMessage}
+        </p>
+      )}
+
+      {loadState === "error" && (
+        <div
+          role="alert"
+          className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#e3c2bc] bg-[#fdf3f1] px-5 py-4"
+        >
+          <p className="text-sm font-medium text-[#7a2d20]">
+            {loadError || "Products could not be loaded."}
+          </p>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="min-h-11 shrink-0 rounded-md border border-[#c9d2cb] bg-white px-4 text-sm font-medium hover:bg-[#eef1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17352b]"
+          >
+            Try again
+          </button>
+        </div>
+      )}
+
+      {saveError && (
+        <p role="alert" className="mt-4 text-sm font-medium text-[#a33b2e]">
+          {saveError}
         </p>
       )}
 
@@ -156,13 +190,33 @@ export default function ProductsPage({ products = [], onSaveProduct }) {
         </div>
       </div>
 
-      <p aria-live="polite" className="mt-6 text-sm text-[#4c5a53]">
-        {results.length === 1
-          ? "1 product matches."
-          : `${results.length} products match.`}
-      </p>
+      {loadState !== "loading" && (
+        <p aria-live="polite" className="mt-6 text-sm text-[#4c5a53]">
+          {results.length === 1
+            ? "1 product matches."
+            : `${results.length} products match.`}
+        </p>
+      )}
 
-      {products.length === 0 ? (
+      {loadState === "loading" ? (
+        <div
+          aria-live="polite"
+          className="mt-6 rounded-lg border border-[#dde2dc] bg-white px-5 py-10 text-center"
+        >
+          <p className="text-sm font-medium">Loading products...</p>
+          <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-[#4c5a53]">
+            Fetching the catalogue from the server.
+          </p>
+        </div>
+      ) : products.length === 0 && loadState === "error" ? (
+        <div className="mt-4 rounded-lg border border-dashed border-[#b9c4bd] bg-white px-5 py-10 text-center">
+          <p className="text-sm font-medium">The catalogue could not be loaded.</p>
+          <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-[#4c5a53]">
+            Start the backend, then use Try again above. Products you add
+            are saved on the server, so nothing is lost by reloading.
+          </p>
+        </div>
+      ) : products.length === 0 ? (
         <div className="mt-4 rounded-lg border border-dashed border-[#b9c4bd] bg-white px-5 py-10 text-center">
           <p className="text-sm font-medium">No products yet.</p>
           <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-[#4c5a53]">
@@ -215,6 +269,7 @@ export default function ProductsPage({ products = [], onSaveProduct }) {
                   type="button"
                   onClick={() => {
                     setSavedMessage("");
+                    setSaveError("");
                     setFormState({ type: "edit", sku: product.sku });
                   }}
                   aria-label={`Edit ${product.name}`}
